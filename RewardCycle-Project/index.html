@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RewardCycle</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content">
+            <h3 id="modal-title" class="text-xl font-bold mb-4">Modal Title</h3>
+            <p id="modal-body" class="text-gray-600 mb-6">Modal body text goes here.</p>
+            <div id="modal-actions" class="flex justify-center space-x-4">
+                <button id="modal-confirm-btn" class="bg-teal-500 text-white font-bold py-2 px-6 rounded-lg">Confirm</button>
+                <button id="modal-cancel-btn" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="report-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content text-left">
+            <h3 id="report-modal-title" class="text-xl font-bold mb-4">Report an Issue</h3>
+            <div id="report-issue-options" class="space-y-3 text-gray-700">
+                <label class="flex items-center p-3 rounded-lg border hover:bg-gray-50">
+                    <input type="radio" name="issue" value="Bin is overflowing" class="h-4 w-4 text-teal-600 border-gray-300 focus:ring-teal-500">
+                    <span class="ml-3">Bin is overflowing</span>
+                </label>
+                 <label class="flex items-center p-3 rounded-lg border hover:bg-gray-50">
+                    <input type="radio" name="issue" value="Bin is damaged" class="h-4 w-4 text-teal-600 border-gray-300 focus:ring-teal-500">
+                    <span class="ml-3">Bin is damaged</span>
+                </label>
+                 <label class="flex items-center p-3 rounded-lg border hover:bg-gray-50">
+                    <input type="radio" name="issue" value="QR code is missing or unreadable" class="h-4 w-4 text-teal-600 border-gray-300 focus:ring-teal-500">
+                    <span class="ml-3">QR code is missing or unreadable</span>
+                </label>
+            </div>
+             <p id="report-error" class="text-red-500 text-center mt-4 h-4"></p>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button id="report-cancel-btn" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg">Cancel</button>
+                <button id="report-submit-btn" class="bg-teal-500 text-white font-bold py-2 px-6 rounded-lg">Submit Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-container" class="view active">
+         <div class="auth-container-grid">
+            <div class="hidden md:flex flex-col items-center justify-center bg-teal-600 text-white p-12">
+                <svg class="w-24 h-24 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.667 0l3.181-3.183m-4.991 0l-3.182-3.182a8.25 8.25 0 00-11.667 0l-3.181 3.182H2.985z" />
+                </svg>
+                <h1 class="text-4xl font-bold mb-2">RewardCycle</h1>
+                <p class="text-lg text-teal-200">Turn your trash into treasure.</p>
+            </div>
+
+            <div class="flex items-center justify-center p-6 sm:p-12 w-full">
+                <div class="w-full max-w-md">
+                    <div id="login-form">
+                        <h2 class="text-3xl font-bold mb-2 text-gray-800">Log In</h2>
+                        <p class="text-gray-500 mb-8">Welcome back to RewardCycle.</p>
+                        <form id="login">
+                            <div class="mb-4">
+                                <label for="login-email" class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                                <input type="email" id="login-email" required class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Enter your email">
+                            </div>
+                            <div class="mb-6">
+                                <label for="login-password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                                <input type="password" id="login-password" required class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 mb-3 leading-tight focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Enter your password">
+                                <a href="#" id="forgot-password-link" class="text-sm text-teal-500 hover:text-teal-700 float-right font-bold">Forgot Password?</a>
+                            </div>
+                            <button type="submit" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-4 rounded-lg w-full transition duration-300 shadow-lg">Log In</button>
+                        </form>
+                        <p class="text-center text-gray-500 text-sm mt-6">
+                            Don't have an account? <a href="#" onclick="toggleAuthForms()" class="text-teal-500 hover:text-teal-700 font-bold">Sign Up</a>
+                        </p>
+                    </div>
+
+                    <div id="signup-form" style="display: none;">
+                        <h2 class="text-3xl font-bold mb-2 text-gray-800">Create an Account</h2>
+                        <p class="text-gray-500 mb-8">Join the recycling revolution!</p>
+                        <form id="signup">
+                             <div class="mb-4">
+                                <label for="signup-name" class="block text-gray-700 text-sm font-bold mb-2">Full Name</label>
+                                <input type="text" id="signup-name" required class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="John Doe">
+                            </div>
+                            <div class="mb-4">
+                                <label for="signup-email" class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                                <input type="email" id="signup-email" required class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="you@example.com">
+                            </div>
+                            <div class="mb-6">
+                                <label for="signup-password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                                <input type="password" id="signup-password" required class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 mb-3 leading-tight focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Must be at least 6 characters">
+                            </div>
+                            <button type="submit" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-4 rounded-lg w-full transition duration-300 shadow-lg">Sign Up</button>
+                        </form>
+                        <p class="text-center text-gray-500 text-sm mt-6">
+                            Already have an account? <a href="#" onclick="toggleAuthForms()" class="text-teal-500 hover:text-teal-700 font-bold">Log In</a>
+                        </p>
+                    </div>
+                      <p id="auth-error" class="text-red-500 text-center mt-4 h-4"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container" class="container mx-auto max-w-lg min-h-screen bg-white shadow-lg view">
+        <header class="bg-teal-600 text-white p-4 shadow-md flex justify-between items-center">
+            <h1 class="text-2xl font-bold">RewardCycle</h1>
+            <button id="logout-button" class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold py-2 px-3 rounded-lg transition duration-300">LOGOUT</button>
+        </header>
+
+        <main class="p-4 pb-20">
+            <div id="page-map" class="page active">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">Find a Smart Bin</h2>
+                <div id="map" class="w-full h-80 bg-gray-200 rounded-lg"></div>
+                
+            </div>
+
+            <div id="page-scan" class="page">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">Scan Bin QR Code</h2>
+                <div class="bg-gray-100 p-4 rounded-lg">
+                    <div id="qr-reader" class="w-full"></div> 
+                    <div id="scan-result" class="mt-4 text-center font-medium"></div>
+                </div>
+            </div>
+            
+            <div id="page-leaderboard" class="page">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">All User Rankings</h2>
+                <div id="leaderboard-list" class="space-y-3"></div>
+            </div>
+            
+           <div id="page-rewards" class="page">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-700">Rewards</h2>
+                    <div class="bg-teal-100 border border-teal-200 text-teal-800 px-4 py-1 rounded-full shadow-sm">
+                        <span class="font-bold text-lg" id="rewards-page-points">0</span> pts
+                    </div>
+                </div>
+
+                <h3 class="font-bold text-gray-500 uppercase tracking-wider text-xs mb-3">Redeem Points</h3>
+                <div id="rewards-list" class="space-y-4 mb-8">
+                    </div>
+
+                <h3 class="font-bold text-gray-500 uppercase tracking-wider text-xs mb-3 border-t pt-6">My Wallet (Active Coupons)</h3>
+                <div id="wallet-list" class="space-y-3">
+                    <div class="text-center text-gray-400 text-sm italic py-4">Your wallet is empty. Redeem a reward above!</div>
+                </div>
+            </div>
+
+            <div id="page-profile" class="page">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">My Profile</h2>
+                 
+                 <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <div class="w-24 h-24 rounded-full bg-gray-300 mx-auto mb-4 flex items-center justify-center">
+                        <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                    <h3 id="profile-name" class="text-2xl font-bold">User Name</h3>
+                    
+                    <div id="profile-rank-badge" class="inline-block bg-teal-100 text-teal-800 text-xs px-2 py-1 rounded-full uppercase font-semibold tracking-wide mt-1 mb-1">
+                        Novice Recycler
+                    </div>
+
+                    <p id="profile-joined-date" class="text-gray-500 mb-4">Joined...</p>
+
+                    <div class="mt-2 bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md">
+                      <div class="flex justify-center">
+                        <div>
+                          <p class="font-bold">Total Points</p>
+                          <p id="profile-points" class="text-3xl font-bold">0</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="mt-4 grid grid-cols-2 gap-4">
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200 text-center">
+                            <p class="text-xs text-green-600 font-bold uppercase">CO2 Saved</p>
+                            <p id="profile-co2" class="text-xl font-bold text-gray-800">0 kg</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 text-center">
+                            <p class="text-xs text-blue-600 font-bold uppercase">Bottles Saved</p>
+                            <p id="profile-bottles" class="text-xl font-bold text-gray-800">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="admin-section" class="mt-8" style="display: none;">
+                      <h3 class="text-lg font-semibold mb-2 text-gray-700">Admin Tools</h3>
+                      <button id="admin-page-btn" class="w-full text-left bg-white p-4 rounded-lg shadow-md border flex items-center justify-between hover:bg-gray-50 transition-colors">
+                        <div>
+                            <p class="font-bold">Admin Dashboard</p>
+                            <p class="text-sm text-gray-500">View user-submitted bin reports</p>
+                        </div>
+                        <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                </div>
+
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold mb-2 text-gray-700">My Achievements</h3>
+                    <div id="achievements-list" class="grid grid-cols-3 sm:grid-cols-4 gap-4 text-center"></div>
+                </div>
+
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold mb-2 text-gray-700">Scan History</h3>
+                    <div id="scan-history-list" class="space-y-3"></div>
+                </div>
+            </div>
+            
+            <div id="page-admin" class="page">
+                <div class="flex items-center mb-6">
+                    <button onclick="showPage('page-profile')" class="p-2 rounded-full hover:bg-gray-200 transition-colors mr-3 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                         <svg class="w-6 h-6 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                        </svg>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Admin Dashboard</h2>
+                </div>
+                <div class="bg-teal-50 border border-teal-200 rounded-lg p-4 mb-6 flex items-center justify-between shadow-sm">
+                    <div>
+                        <p class="text-teal-800 font-bold text-lg">Bin Reports</p>
+                        <p class="text-teal-600 text-sm">Review issues reported by users</p>
+                    </div>
+                    <div class="bg-white p-2 rounded-full shadow-sm">
+                        <svg class="w-6 h-6 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" /></svg>
+                    </div>
+                </div>
+                <div id="admin-reports-list" class="space-y-4">
+                    <div class="text-center py-8 text-gray-500 animate-pulse">Loading reports...</div>
+                </div>
+            </div>
+
+        </main>
+
+      <nav class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t shadow-t">
+             <div class="flex justify-around">
+                
+                <button onclick="showPage('page-map')" class="nav-button flex-1 py-3 text-center text-teal-600">
+                    <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="text-xs">Map</span>
+                </button>
+                
+                <button onclick="showPage('page-leaderboard')" class="nav-button flex-1 py-3 text-center text-gray-500">
+                   <svg class="w-6 h-6 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-6.75c-.621 0-1.125.504-1.125 1.125V18.75m9 0h-9" /></svg>
+                    <span class="text-xs">Leaderboard</span>
+                </button>
+
+                <button onclick="showPage('page-scan')" class="nav-button flex-1 py-3 text-center text-gray-500 relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-teal-500 text-white rounded-full p-2 shadow-lg">
+                        <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs mt-6 block">Scan</span>
+                </button>
+                
+                <button onclick="showPage('page-rewards')" class="nav-button flex-1 py-3 text-center text-gray-500">
+                    <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path></svg>
+                    <span class="text-xs">Rewards</span>
+                </button>
+                
+                <button onclick="showPage('page-profile')" class="nav-button flex-1 py-3 text-center text-gray-500">
+                     <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <span class="text-xs">Profile</span>
+                </button>
+
+            </div>
+        </nav>
+    </div>
+    
+    <div id="ai-chat-container" style="display: none;">
+        <button id="ai-fab" class="bg-teal-600 text-white p-4 rounded-full shadow-lg hover:bg-teal-700 transition-transform transform hover:scale-110">
+            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.76 9.76 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.455.09-.934.09-1.425v-2.287a6.75 6.75 0 016.75-6.75h.75z" />
+            </svg>
+        </button>
+
+        <div id="ai-chat-modal" class="bg-white rounded-lg shadow-xl overflow-hidden flex flex-col">
+            <div class="flex justify-between items-center p-4 bg-teal-600 text-white shrink-0">
+                <h3 class="font-bold text-lg">Eco, your AI Assistant</h3>
+                <button id="ai-chat-close-btn" class="p-1 rounded-full hover:bg-teal-700">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            
+            <div id="ai-chat-log" class="flex-1 p-4 overflow-y-auto flex flex-col bg-gray-50 min-h-0"></div>
+            
+            <div class="chat-footer shrink-0 p-3 bg-white border-t border-gray-200">
+                <form id="ai-chat-form" class="flex space-x-2">
+                    <input type="text" id="ai-chat-input" placeholder="Ask about recycling..." class="flex-1 p-2 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <button type="submit" class="bg-teal-600 text-white font-bold px-4 py-2 rounded-lg hover:bg-teal-700">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

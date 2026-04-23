@@ -1,0 +1,123 @@
+/* css/styles.css */
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+/* View Switching Logic */
+.page, .view {
+    display: none;
+    animation: fadeIn 0.5s;
+}
+.active {
+    display: block !important;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.auth-container-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+}
+@media (min-width: 768px) {
+    .auth-container-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+#qr-reader {
+    border: 2px dashed #0d9488;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#map {
+    height: 320px;
+    border-radius: 8px;
+    z-index: 0;
+}
+
+/* Modal Styles */
+.modal-backdrop {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+}
+.modal-content {
+    background-color: white; padding: 24px; border-radius: 8px;
+    max-width: 400px; width: 90%; text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Badge Animation */
+.badge { transition: transform 0.2s; }
+.badge:hover { transform: scale(1.1); }
+
+/* --- AI CHATBOT STYLES (FIXED LAYOUT) --- */
+/* --- AI CHATBOT STYLES --- */
+#ai-fab {
+    position: fixed; 
+    bottom: 90px; 
+    right: 20px; 
+    z-index: 999;
+}
+
+#ai-chat-modal {
+    position: fixed; 
+    bottom: 100px; 
+    right: 20px;
+    width: 350px; 
+    max-width: 90%;
+    height: 500px; 
+    max-height: 60vh;
+    z-index: 2000;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    transform: translateY(20px); 
+    opacity: 0; 
+    pointer-events: none;
+    
+    
+    /* Flexbox magic to keep the input box from disappearing */
+    display: flex;
+    flex-direction: column;
+    
+}
+
+#ai-chat-modal.active {
+    transform: translateY(0); 
+    opacity: 1; 
+    pointer-events: auto;
+}
+
+#ai-chat-log {
+    flex-grow: 1;
+    overflow-y: auto; /* Adds the scrollbar! */
+    min-height: 0; /* CRITICAL: Prevents it from pushing the text box out */
+    background-color: #f9fafb;
+    padding: 16px;
+}
+
+.chat-footer {
+    flex-shrink: 0; /* CRITICAL: Tells the text box NEVER to shrink or disappear */
+    padding: 12px;
+    background-color: white;
+    border-top: 1px solid #e5e7eb;
+}
+
+.chat-message {
+    max-width: 80%; padding: 8px 12px; border-radius: 18px; margin-bottom: 8px; word-wrap: break-word; font-size: 0.9rem; width: fit-content;
+}
+.user-message {
+    background-color: #0d9488; color: white; border-bottom-right-radius: 4px; margin-left: auto;
+}
+.assistant-message {
+    background-color: #e5e7eb; color: #1f2937; border-bottom-left-radius: 4px; margin-right: auto;
+}
